@@ -1,0 +1,102 @@
+---
+title: "final_project.rmd"
+author: "Payne Masaitis"
+date: "2026-11-10"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+raw_mlb_data <- read_csv("https://raw.githubusercontent.com/paynemasaitis/jour-405/refs/heads/main/Teams.csv")
+```
+```{r}
+teams_5yr <- raw_mlb_data %>%
+  filter(yearID >= 2021 & yearID <= 2025) %>%
+  select(name, yearID, SO, W, L, G)
+```
+
+## Data Description
+
+After filtering through the raw team data (courtesy of the Lahman Baseball Database), I picked out the offensive strikeout numbers from all MLB teams across the last five seasons. With further data analysis (and potentially an extension of the time period), I will determine the strikeout rates and how they correlate to winning and losing baseball games. If more data is needed, the entire raw MLB data file is also in here, which makes that a lot more accessible if more data is needed to make a conclusion about the hypothesis.
+
+## The Tests You Could Run
+
+I think two of the most useful tests for my data are some of our most recent. The correlation function and scatterplot would be very effective in showing how related striking out and losing are to each other. I definitely plan on making a scatterplot with a line of best fit to see how strong the correlation between the two stats are. In fact, my entire question revolves around the correlation between striking out and losing, so I think it is vital to include this. Another test that I think would be effective here is sampling, in a sense. I think taking a sample, which would include population proportion, of something like a specific team that has been among the bottom of the standings for a long period of time (i.e. Colorado Rockies), would also be an effective way of measuring the significance of each statistic.
+
+## Correlation Test (5 yrs)
+
+```{r}
+teams_5yr |> summarize(correlation = cor(SO, L, method="pearson"))
+```
+
+## Scatterplot (5 yrs)
+
+```{r}
+teams_5yr |> 
+  ggplot() +
+  geom_point(aes(x=SO, y=L)) +
+  geom_smooth(aes(x=SO, y=L, method="lm"))
+```
+
+## Teams from 10 years
+```{r}
+teams_10yr <- raw_mlb_data %>%
+  filter(yearID >= 2016 & yearID <= 2025) %>%
+  select(name, yearID, SO, W, L, G)
+```
+
+## Correlation (10 yrs)
+```{r}
+teams_10yr |> summarize(correlation = cor(SO, L, method="pearson"))
+```
+## Scatterplot (10 yrs)
+```{r}
+teams_10yr |> 
+  ggplot() +
+  geom_point(aes(x=SO, y=L)) +
+  geom_smooth(aes(x=SO, y=L, method="lm"))
+```
+
+## Sample of 50 from Raw Data
+```{r}
+sample100 <- teams_10yr |>
+  sample_n(100)
+```
+
+```{r}
+
+sample100 |>
+  summarize(
+    mean_SO = mean(SO),
+    sd_SO = sd(SO),
+    mean_L = mean(L),
+    sd_L = sd(L)
+  )
+```
+
+## Analysis
+
+I think the correlation function and scatterplot gave me a good idea of what strikeouts and losses look like in recent MLB history. I believe that is the best test I could run to figure out the answer to my initial question. What I think is interesting is how different the correlation is when I filter for 5 years compared to when I filter for 10 years. In the past five years, the correlation between losses and strikeouts is just 0.225 while in the past 10 years, the correlation between losses and strikeouts is 0.770. That could speak to how the game has changed across the past five years and how strikeouts are not as indicative toward losses as they used to be. Thus, I think it would also be interesting to see what the correlation would look like if I filtered for 15 or 20 years. Additionally, the scatterplot was very spread out and not very uniform in the past five years. However, in the past 10 years, the points were seemingly gathered more around the line of best fit. Could that be because of sample size? The 10-year stretch is 300 entries while the 5-year stretch is just 150. I think further testing would give me a better understanding of how the data shapes out.
+
+I also did a random sample of 100 in the past 10 years to determine the mean and standard deviation of strikeouts and losses. This may not be as useful as the correlation function or scatterplot, but I think it is important to track the basic statistics to give context. Thus, I also think further testing in this regard will be key.
+
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
