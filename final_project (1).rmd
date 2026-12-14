@@ -20,83 +20,117 @@ When you click the **Knit** button a document will be generated that includes bo
 raw_mlb_data <- read_csv("https://raw.githubusercontent.com/paynemasaitis/jour-405/refs/heads/main/Teams.csv")
 ```
 ```{r}
-teams_5yr <- raw_mlb_data %>%
-  filter(yearID >= 2021 & yearID <= 2025) %>%
-  select(name, yearID, SO, W, L, G)
+teams_10yr <- raw_mlb_data %>%
+  filter(yearID >= 2016 & yearID <= 2025) %>%
+  select(name, yearID, SO, W, L, G, H, HR)
+
+teams_10yr <- teams_10yr |>
+  mutate(so_per_game = SO / G, win_pct = W / (W + L))
 ```
 
 ## Data Description
 
-After filtering through the raw team data (courtesy of the Lahman Baseball Database), I picked out the offensive strikeout numbers from all MLB teams across the last five seasons. With further data analysis (and potentially an extension of the time period), I will determine the strikeout rates and how they correlate to winning and losing baseball games. If more data is needed, the entire raw MLB data file is also in here, which makes that a lot more accessible if more data is needed to make a conclusion about the hypothesis.
+After filtering through the raw team data (courtesy of the Lahman Baseball Database), I picked out the offensive strikeout numbers from all MLB teams across the last ten seasons. With further data analysis (and potentially an extension of the time period), I will determine the strikeout rates and how they correlate to winning and losing baseball games. If more data is needed, the entire raw MLB data file is also in here, which makes that a lot more accessible if more data is needed to make a conclusion about the hypothesis.
 
 ## The Tests You Could Run
 
-I think two of the most useful tests for my data are some of our most recent. The correlation function and scatterplot would be very effective in showing how related striking out and losing are to each other. I definitely plan on making a scatterplot with a line of best fit to see how strong the correlation between the two stats are. In fact, my entire question revolves around the correlation between striking out and losing, so I think it is vital to include this. Another test that I think would be effective here is sampling, in a sense. I think taking a sample, which would include population proportion, of something like a specific team that has been among the bottom of the standings for a long period of time (i.e. Colorado Rockies), would also be an effective way of measuring the significance of each statistic.
+I think two of the most useful tests for my data are some of our most recent. The correlation test and scatterplot would be very effective in showing how related striking out and losing are to each other. I definitely plan on making a scatterplot with a line of best fit to see how strong the correlation between the two stats are. In fact, my entire question revolves around the correlation between striking out and losing, so I think it is vital to include this. Another test that I think would be effective here is sampling, in a sense. I think taking a sample, which would include population proportion, of something like a specific team that has been among the bottom of the standings for a long period of time (i.e. Colorado Rockies), would also be an effective way of measuring the significance of each statistic.
 
-## Correlation Test (5 yrs)
+## Correlation Test (10 Years)
 
-```{r}
-teams_5yr |> summarize(correlation = cor(SO, L, method="pearson"))
-```
-
-## Scatterplot (5 yrs)
+This is my first correlation test and I am applying it to the 10-year data. I want to see the strikeout rates and win percentage rates and how they correlate to each other. As listed in my feedback in this assignment, a correlation test specifically allows me to report a p-value and confidence interval, which will give me a clearer understanding of if my hypothesis is correct or not.
 
 ```{r}
-teams_5yr |> 
-  ggplot() +
-  geom_point(aes(x=SO, y=L)) +
-  geom_smooth(aes(x=SO, y=L, method="lm"))
-```
+teams_10yr <- teams_10yr |>
+  mutate(so_per_game = SO / G, win_pct = W / (W + L))
 
-## Teams from 10 years
-```{r}
-teams_10yr <- raw_mlb_data %>%
-  filter(yearID >= 2016 & yearID <= 2025) %>%
-  select(name, yearID, SO, W, L, G)
+cor.test(teams_10yr$so_per_game, teams_10yr$win_pct)
 ```
+The correlation test reveals a statistically significant negative relationship between MLB teams' strikeouts per game and their winning percentage over the last 10 seasons. The correlation cofficient of -0.214 is a relatively weak negative correlation, but suggests that as strikeouts per game increase, winning percentage decreases. The p-value of 0.0001875 is also well below 0.05, showing that there is strong statistical significance in this data set. There is a lot of evidence that a relationship exists between these two variables. Lastly, the 95% confidence interval (-0.320 to -0.103) is below zero, which further proves the negative correlation between strikeouts and winning percentage.
 
-## Correlation (10 yrs)
-```{r}
-teams_10yr |> summarize(correlation = cor(SO, L, method="pearson"))
-```
-## Scatterplot (10 yrs)
+## Scatterplot (10 Years)
+
+Now, I want to visualize the data. I want to put it on a scatterplot to see how the correlation is represented on a chart. However, this will be different from the first submission of my final project. Instead of using total strikeouts and total losses (which gave me a major outlier in 2020), I am going to use strikeouts per game and winning percentages on the X-axis and Y-axis to give me a more accurate representation of the data.
+
 ```{r}
 teams_10yr |> 
   ggplot() +
-  geom_point(aes(x=SO, y=L)) +
-  geom_smooth(aes(x=SO, y=L, method="lm"))
+  geom_point(aes(x=so_per_game, y=win_pct)) +
+  geom_smooth(aes(x=so_per_game, y=win_pct, method="lm"))
 ```
+Though the relationship is relatively weak, there is an existing negative relationship between strikeouts per game and winning percentage shown on the scatterplot. As strikeouts per game increase along the X-axis, the overall trendline of winning percentage slopes downward. However, the data points are extremely spread out which shows how weak the relationship is. In the 10-year span, there is no cluster of data or strong evidence that indicates that there is a major correlation between these two data points.
 
-## Sample of 50 from Raw Data
+
+## 20-Year Data
+
+For further testing, I am now going to extend the time period to 20 years. The game of baseball has changed a lot since 2006, but it is still worth testing to determine if a larger time period suggests a stronger correlation between strikeouts and winning percentage. This will give me more data points and a larger bank of games.
 ```{r}
-sample100 <- teams_10yr |>
-  sample_n(100)
+teams_20yr <- raw_mlb_data %>%
+  filter(yearID >= 2006 & yearID <= 2025) %>%
+  select(name, yearID, SO, W, L, G, HR, H)
+
+teams_20yr <- teams_20yr |>
+  mutate(so_per_game = SO / G, win_pct = W / (W + L))
 ```
 
+## Correlation Test (20 Years)
+
+Just like my correlation test for the 10-year time frame, I am doing the exact same thing for the 20-year time period. This will allow me to get a better understanding of how strikeout rates and winning percentages correlate to each other over a longer window of time. This test will also use strikeouts per game and winning percentages rather than just total strikeouts and total losses.
 ```{r}
+teams_20yr <- teams_20yr |>
+  mutate(so_per_game = SO / G, win_pct = W / (W + L))
 
-sample100 |>
-  summarize(
-    mean_SO = mean(SO),
-    sd_SO = sd(SO),
-    mean_L = mean(L),
-    sd_L = sd(L)
-  )
+cor.test(teams_20yr$so_per_game, teams_20yr$win_pct)
 ```
-
-## Analysis
-
-I think the correlation function and scatterplot gave me a good idea of what strikeouts and losses look like in recent MLB history. I believe that is the best test I could run to figure out the answer to my initial question. What I think is interesting is how different the correlation is when I filter for 5 years compared to when I filter for 10 years. In the past five years, the correlation between losses and strikeouts is just 0.225 while in the past 10 years, the correlation between losses and strikeouts is 0.770. That could speak to how the game has changed across the past five years and how strikeouts are not as indicative toward losses as they used to be. Thus, I think it would also be interesting to see what the correlation would look like if I filtered for 15 or 20 years. Additionally, the scatterplot was very spread out and not very uniform in the past five years. However, in the past 10 years, the points were seemingly gathered more around the line of best fit. Could that be because of sample size? The 10-year stretch is 300 entries while the 5-year stretch is just 150. I think further testing would give me a better understanding of how the data shapes out.
-
-I also did a random sample of 100 in the past 10 years to determine the mean and standard deviation of strikeouts and losses. This may not be as useful as the correlation function or scatterplot, but I think it is important to track the basic statistics to give context. Thus, I also think further testing in this regard will be key.
+The 20-year correlation test reveals another statistically significant negative relationship between strikeouts per game and winning percentage in the MLB. Like the first test, the correlation coefficient of -0.127 is relatively weak, though it is ever so slightly different from the -0.214 correlation coefficient from the 10-year time frame. The p-value, similar to the first correlation test, is well below 0.05 at 0.001862, suggesting strong statistical significance. Additionally, the 95% confidence interval, which is (-0.205 to -0.047), demonstrates further negative correlation since zero is not included. Overall, the 20-year test ran pretty similar to the 10-year test in the sense that there is a weak negative relationship between strikeouts and winning percentage. The general trend of the data is pretty consistent between the two time periods.
 
 
-## Including Plots
+## Scatterplot (20 Years)
 
-You can also embed plots, for example:
-
-```{r pressure, echo=FALSE}
-plot(pressure)
+Even though the correlation test between 10 and 20 years are pretty similar and aligned, I still want to visualize the data from the 20-year time period with a scatterplot. I am expecting the data, like the 10-year period, to be very spread out and absent of a cluster. But it is still necessary to run the test and see where the data lies from a visual standpoint.
+```{r}
+teams_20yr |> 
+  ggplot() +
+  geom_point(aes(x=so_per_game, y=win_pct)) +
+  geom_smooth(aes(x=so_per_game, y=win_pct, method="lm"))
 ```
+The scatterplot, like the previous one, illustrates a weak negative relationship between strikeouts per game and winning percentage. The trendline is sloping downward slightly, but it is not enough to the point where there is strong correlation. The data points are very widely scattered throughout the plot with teams having similar winning percentages but much better or worse strikeout rates. Both scatterplots have been very supportive and representative of their correlation coefficients. I would go as far as to say that the 20-year plot shows a slightly weaker relationship between strikeouts and winning percentage, which is backed by both correlation tests.
+
+
+## Multiple Regression (10 Years)
+
+A multiple regression model is very useful for this data set because a team's winning percentage is influenced by more than just strikeout rates. The correlation test analyzes the relationship between strikeout rates and winning percentage, but it does not take into account the other offensive statistics that contribute to an MLB team losing games. Thus, I incorporated home runs per game and hits per game into the multiple regression model. This is because most of the teams with higher strikeout rates swing the bat more often, which also leads to more offensive production. By adding those two offensive statistics into the model, I can examine whether strikeouts will have a negative relationship with winning percentage while still accounting for other offensive production. Additionally, if I include the season as a variable, I can see the difference across the 10-year sample.
+```{r}
+lm(win_pct ~ so_per_game + I(HR / G) + I(H / G) + factor(yearID), data = teams_10yr)
+```
+This multiple regression model has now evaluated the relationship between MLB teams' strikeouts per game and winning percentage while accounting for home runs per game, hits per game, and differences between seasons. The model continued the common theme of a negative relationship between the two statistics. The coefficient of -0.0282 suggests that every additional strikeout per game is associated with an estimated 2.82 percentage-point decrease in winning percentage. Alternatively, home runs and hits demonstrated a positive relationship with winning percentage. The home run coefficient of 0.2250 and the hits coefficient of 0.0185 suggest a positive percentage boost in winning percentage for more offensive production, as one would expect. 
+
+## Multiple Regression Continued
+
+Now, I want to summarize the multiple regression model to give me more information for my hypothesis. I want to better understand the relationship between a team's strikeout rates and their winning percentage and one of the best ways to do that is to determine the legitimacy of the multiple regression model. The negative correlation analysis was useful, but I also want to see if that trend stays consistent when factoring in other offensive statistics like home runs and total hits. With that in mind, I can get a more complete picture of how strikeouts are associated with team success.
+```{r}
+mlb_model <- lm(win_pct ~ so_per_game + I(HR / G) + I(H / G) + factor(yearID), data = teams_10yr)
+
+summary(mlb_model)
+```
+The summary of the initial regression model gives me a clearer understanding of what contributes to team success in the MLB across the last 10 years. The model produced an adjusted R-squared of 0.4016, indicating that 40.16% of the variation in winning percentage is explained by the information from the model. Most importantly, there was still a negative and statistically significant relationship between strikeouts per game and winning percentage. The -0.2816 coefficient for strikeouts still suggests a 2.82 percentage-point decrease in winning percentage for every additional strikeout per game. The 0.00000739 p-value means that it is statistically significant.
+
+Additionally, home runs per game also demonstrated statistical significance. The findings from this summary tell me that strikeouts and home runs have a noteworthy impact on team success while overall hits, which did not have a p-value below 0.05, do not have as much of an impact. However, the fact that strikeouts per game maintained a negative correlation and relationship with winning percentage throughout the entire process, even when factoring in other notable offensive statistics, is definitely important for my hypothesis. Overall, the regression provides additional support for all of the initial tests in saying there is an existing negative relationship between strikeouts and winning percentage in the MLB.
+
+## Final Analysis and Story Pitch
+
+Story Overview
+- Strikeouts are essential to the sport of baseball. Every team does it, some more than others and some less than others. But, does striking out less translate to more wins at the MLB level? My story would explore whether MLB teams that strike out less tend to have higher winning percentages and how much striking out actually contributes to team success. Modern baseball places a lot of emphasis on power, home runs, and flashy plays, so I want to determine if avoiding striking out at the plate provides an advantage.
+
+Main Findings
+- My analysis of MLB team statistics from 2016-2025 (10-year span) found a statistically significant but weak negative correlation between strikeouts per game and an MLB teams' winning percentage. The correlation coefficient was -0.214 and the p-value was 0.00019, both proving the existence of a weak negative relationship. I extended my time period to 20 years to determine if there were any major differences and did not find any. The next correlation test showed similar results, with a correlation coefficient of -0.127 and a p-value of 0.00186. These two correlation tests suggested that teams that strike out more generally tend to win less, although the suggestion is not very strong. I used scatterplots to help visualize the data and further prove the weak negative relationship.
+- I also conducted a multiple regression test, which accounted for offensive production in the form of home runs per game, hits per game, and differences in seasons. Through the model, strikeouts remained a statistically significant negative predictor of winning percentage with a -0.02816 coefficient and a p-value less than 0.001. This suggests that for every additional strikeout per game, a team's winning percentage had a 2.82 percentage-point drop. The model had an adjusted R-squared of 0.4016, which accounts for about 40.2% of the variation in the data. Overall, the findings do not stray from my original question and suggest that avoiding strikeouts is associated with winning, but the correlation is weak and it is only one factor in team success at the MLB level.
+
+Potential Problems
+- One limitation from this entire project idea is that correlation does not equal causation. Other factors, such as pitching and defense also play a role in how MLB teams perform on a daily basis. Additionally, my model and tests use team-level statistics rather than individual performances. There are just a lot of factors that play into team success in baseball, so attributing it all to avoiding strikeouts is faulty. However, the tests show that it is definitely a factor.
+
+Reporting Plan
+- To develop the story further, I might compare teams with high and low strikeout averages while investigating how their home run numbers compensate for their high or low strikeout averages. As far as reporting goes, I might interview well-respected MLB analysts to see if they have any idea about the correlation between striking out and winning games in recent years. Additionally, I could interview people directly involved in the game, such as MLB hitting coaches or team statisticians to see how different organizations handle the importance of avoiding strikeouts. Though the statistical relationship between the two statistics is relatively weak, some teams may have more of an emphasis on avoiding strikeouts, which would be very interesting to include in a potential story. Ultimately, I think the results from my tests were a little different from what I expected. Heading into this project, I expected a much stronger negative relationship between strikeout rates and winning percentages, but was not met with that. Thus, I could reflect that in the story: That there is a lot more that factors into team success than just avoiding strikeouts. Overall, I think these tests are very crucial steps in the right direction for a potential story that determines whether avoiding strikeouts still provides a meaningful advantage in the modern MLB.
+
 
 Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
